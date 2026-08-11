@@ -11,10 +11,9 @@ import tensorflow as tf
 import matplotlib.pyplot as plt
 from PIL import Image
 
-model = tf.keras.models.load_model('model_2.keras')
+model = tf.keras.models.load_model('model.keras')
 
 def predict(img_inf: Image, img_height=400, img_width=400):
-    # img_inf = tf.keras.utils.load_img(filepath, target_size=(img_height, img_width))
 
     x = tf.keras.utils.img_to_array(img_inf)/255
     x = np.expand_dims(x, axis=0)
@@ -38,18 +37,25 @@ def run():
         The model is trained on the [Soil Image Dataset from Kaggle](https://www.kaggle.com/datasets/jayaprakashpondy/soil-image-dataset?select=Dataset).
         
         The supported soils are `Red soil`, `Black soil`, `Clay soil`, and `Alluvial soil`.
+
+        Note: The model will still predict unrelated images.
     ''')
 
     uploaded_file = st.file_uploader('Upload image file', type='image', accept_multiple_files=False)
 
     if uploaded_file is not None:
         image = Image.open(uploaded_file)
-        st.image(image, caption='Uploaded File', width='stretch')
 
-        if st.button('Classify the Soil!', type='primary', width='stretch'):
-            resized = image.resize((400, 400))
-            class_name = predict(resized)
-            st.text(class_name, width='stretch')
+        col1, col2 = st.columns(2)
+
+        with col1:        
+            st.image(image, caption='Uploaded File', width='stretch')
+
+        with col2:
+            if st.button('Classify the Soil!', type='primary', width='stretch'):
+                resized = image.resize((400, 400))
+                class_name = predict(resized)
+                st.text(f'Prediction: {class_name}', width='stretch')
 
     
 
